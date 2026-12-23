@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>My Vault</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:620px;margin:auto;padding:16px;background:#0f172a;color:#e2e8f0}
+input,button{padding:11px;border-radius:8px;border:1px solid #475569;font-size:15px}
+input{width:100%;box-sizing:border-box;background:#1e293b;color:#e2e8f0;margin:6px 0}
+button{background:#2563eb;color:#fff;border:0;cursor:pointer;margin:4px 4px 0 0}
+.card{background:#1e293b;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style></head><body>
+<h2>🔒 আমার ভল্ট</h2>
+<form id="login">
+<input type="password" id="pw" placeholder="পাসওয়ার্ড" autocomplete="off" required>
+<button id="open">খুলুন</button>
+</form>
+<p id="msg"></p>
+<div id="app" hidden>
+<button id="lock">🔒 লক করুন</button>
+<input id="find" placeholder="ফাইল খুঁজুন">
+<div id="list"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
+const TYPES={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',txt:'text/plain;charset=utf-8'};
+
+async function part(i){
+  const r=await fetch('vault-'+i+'.dat',{cache:'no-store'});
+  if(!r.ok) throw new Error('missing');
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+$('login').onsubmit=async e=>{
+  e.preventDefault(); $('open').disabled=true; say('খোলা হচ্ছে...');
+  try{
+    const first=await part(0), parts=[first.slice(1)];
+    for(let i=1;i<first[0];i++) parts.push(await part(i));
+    const all=await new Blob(parts).arrayBuffer();
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:all.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(16,28)},key,all.slice(28));
+    const n=new DataView(plain).getUint32(0);
+    const index=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n)));
+    let at=4+n;
+    for(const f of index){
+      const ext=f.name.split('.').pop().toLowerCase();
+      add(new File([plain.slice(at,at+f.size)],f.name,{type:TYPES[ext]||'application/octet-stream'}));
+      at+=f.size;
+    }
+    $('pw').value=''; $('login').hidden=true; $('app').hidden=false; say(index.length+'টা ফাইল');
+  }catch(err){
+    say(err.message==='missing'?'vault ফাইল পাওয়া যায়নি। আপলোড ঠিক হয়েছে কি না দেখুন।':'পাসওয়ার্ড ভুল অথবা ফাইল নষ্ট।');
+  }
+  $('open').disabled=false;
+};
+
+function add(file){
+  const url=URL.createObjectURL(file), card=document.createElement('div'), name=document.createElement('div');
+  card.className='card';
+  name.textContent=file.name+' ('+(file.size/1024).toFixed(0)+' KB)';
+  card.appendChild(name);
+  const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;card.appendChild(b)};
+  const viewable=file.type!=='application/octet-stream';
+  btn('⬇️ ডাউনলোড',()=>{const a=document.createElement('a');a.href=url;a.download=file.name;a.click()});
+  if(viewable) btn('🖨 প্রিন্ট',()=>print_(url,file.type));
+  btn('📤 শেয়ার',async()=>{
+    if(!navigator.canShare||!navigator.canShare({files:[file]})) return alert('এই ডিভাইসে সরাসরি শেয়ার হয় না। ডাউনলোড করে শেয়ার করুন।');
+    try{await navigator.share({files:[file]})}catch(e){}
+  });
+  $('list').appendChild(card);
+}
+
+function print_(url,type){
+  if(type==='application/pdf' && /Android|iPhone|iPad/.test(navigator.userAgent)) return window.open(url,'_blank');
+  const fr=document.createElement('iframe');
+  fr.style.cssText='position:fixed;width:0;height:0;border:0';
+  fr.onload=()=>{fr.contentWindow.focus();fr.contentWindow.print()};
+  fr.src=url; document.body.appendChild(fr);
+}
+
+$('find').oninput=()=>{
+  const q=$('find').value.toLowerCase();
+  for(const c of $('list').children) c.hidden=!c.firstChild.textContent.toLowerCase().includes(q);
+};
+$('lock').onclick=()=>location.reload();
+let timer;
+const idle=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!$('app').hidden)location.reload()},5*60*1000)};
+['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,idle)); idle();
+</script></body></html>
