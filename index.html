@@ -1,61 +1,84 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; frame-src blob:; connect-src 'self'">
 <meta name="robots" content="noindex,nofollow"><title>Secure Login</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;padding:24px 16px;color:#e8ecf8;background:radial-gradient(circle at top,#1e2a5a,#0b1020 60%) fixed #0b1020}
-main{max-width:520px;margin:auto}
-.avatar{width:128px;height:128px;margin:24px auto 20px;border-radius:50%;padding:4px;background:conic-gradient(#6366f1,#22d3ee,#a855f7,#6366f1);box-shadow:0 0 45px #6366f180}
-.avatar div{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#111833;display:flex;align-items:center;justify-content:center;font-size:46px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;padding:20px 14px;color:#e8ecf8;background:#0a0e1f;overflow-x:hidden}
+.blob{position:fixed;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.3;z-index:-1;animation:float 16s ease-in-out infinite alternate}
+.b1{background:#6366f1;top:-20vmax;left:-15vmax}.b2{background:#06b6d4;bottom:-25vmax;right:-15vmax;animation-delay:-6s}.b3{background:#a855f7;top:35%;left:40%;width:30vmax;height:30vmax;animation-delay:-11s}
+@keyframes float{to{transform:translate(12vmax,8vmax) scale(1.25)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.95)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.avatar{position:relative;width:128px;height:128px;margin:24px auto 20px}
+.avatar:before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#6366f1,#22d3ee,#a855f7,#6366f1);animation:spin 4s linear infinite}
+.avatar div{position:absolute;inset:4px;border-radius:50%;overflow:hidden;background:#111833;display:flex;align-items:center;justify-content:center;font-size:46px}
 .avatar img{width:100%;height:100%;object-fit:cover}
-#login{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:24px;padding:24px 20px;box-shadow:0 20px 50px #0006;backdrop-filter:blur(12px)}
-.hint{text-align:center;margin:0 0 14px;color:#a5b4d4}
-.show{display:flex;gap:8px;align-items:center;font-size:13px;color:#94a3c4;margin:4px 2px 8px}
-.show input{width:auto;margin:0}
-input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff12;color:#fff;font-size:16px;margin:6px 0;outline:none}
-input:focus{border-color:#22d3ee}
-button{border:0;border-radius:12px;color:#fff;font-size:14px;cursor:pointer;padding:12px 8px;background:#ffffff1a}
-button:active{transform:scale(.97)}
-#open{width:100%;font-size:16px;margin-top:8px;background:linear-gradient(135deg,#6366f1,#06b6d4)}
+#login{max-width:420px;margin:auto;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:24px;padding:24px 20px;backdrop-filter:blur(14px);animation:rise .6s}
+#login.bad{animation:shake .35s}
+input,select{padding:13px 15px;border-radius:14px;border:1px solid #ffffff26;background:#151b36;color:#fff;font-size:16px;outline:none}
+input:focus{border-color:#22d3ee}#pw{width:100%}
+button{border:0;border-radius:12px;color:#fff;font-size:14px;cursor:pointer;padding:11px 14px;background:#ffffff1a;transition:transform .15s,background .2s}
+button:hover{transform:translateY(-2px);background:#ffffff2e}button:active{transform:scale(.96)}
+.go,.go:hover{background:linear-gradient(135deg,#6366f1,#06b6d4)}
+#open{width:100%;font-size:16px;margin-top:8px}
+.show{display:block;font-size:13px;color:#94a3c4;margin:8px 2px}
 #msg{text-align:center;color:#a5b4d4}
-#lock{display:block;margin:0 auto 12px;padding:10px 20px}
-.card{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:18px;padding:14px;margin:12px 0}
-.top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.thumb{width:52px;height:52px;flex:none;border-radius:12px;background:#ffffff14;display:flex;align-items:center;justify-content:center;font-size:26px;object-fit:cover}
-.name{font-weight:600;overflow-wrap:anywhere}
-.size{font-size:12px;color:#94a3c4;margin-top:3px}
-.acts{display:flex;gap:8px}
-.acts button{flex:1}
-.acts button:first-child{background:linear-gradient(135deg,#6366f1,#06b6d4)}
-[hidden]{display:none!important}
+#app{max-width:1000px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#find{flex:1;min-width:180px}
+#cats button.on{background:linear-gradient(135deg,#6366f1,#06b6d4)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:18px;overflow:hidden;cursor:pointer;animation:rise .5s backwards;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-6px);box-shadow:0 14px 35px #6366f166}
+.pic{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:52px;background:#ffffff0a;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .35s}.card:hover img{transform:scale(1.08)}
+.name{padding:10px 12px 2px;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.size{padding:0 12px 10px;font-size:12px;color:#94a3c4}
+#view{position:fixed;inset:0;background:#05081af5;display:flex;flex-direction:column;padding:12px;gap:10px;overflow:auto;animation:rise .3s;z-index:5}
+.head{display:flex;gap:8px;align-items:center}.head b{flex:1;overflow-wrap:anywhere}
+#stage{flex:1 0 auto;min-height:45vh;display:flex;align-items:center;justify-content:center}
+#stage img,#stage canvas{max-width:100%;max-height:55vh;border-radius:12px}
+#stage iframe{width:100%;height:65vh;border:0;border-radius:12px;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#tools{max-width:560px;width:100%;margin:auto}
+#tools label{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0}#tools label span{width:80px}#tools input{flex:1;padding:0}
 </style></head><body>
-<main>
+<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+<div id="gate">
 <div class="avatar"><div><span>🔒</span><img src="photo.jpg" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></div></div>
 <form id="login">
-<p class="hint">Enter your password to continue</p>
 <input type="password" id="pw" placeholder="Password" autocomplete="off" required>
 <label class="show"><input type="checkbox" onclick="pw.type=this.checked?'text':'password'"> Show password</label>
-<button id="open">Unlock</button>
+<button id="open" class="go">Unlock</button>
 </form>
+</div>
 <p id="msg"></p>
 <div id="app" hidden>
-<button id="lock">🔒 Lock</button>
-<input id="find" placeholder="Search files">
-<div id="list"></div>
+<div class="bar"><input id="find" placeholder="Search files">
+<select id="sort"><option value="">My order</option><option value="az">Name A–Z</option><option value="big">Largest first</option></select>
+<button id="lock">🔒 Lock</button></div>
+<div class="bar" id="cats"></div>
+<div id="grid"></div>
 </div>
-</main>
+<div id="view" hidden>
+<div class="head"><b id="title"></b><button id="prev">‹</button><button id="next">›</button><button id="close">✕</button></div>
+<div id="stage"></div>
+<div id="tools" hidden></div>
+<div class="row"><button class="go" id="dl">⬇️ Download</button><button id="pr">🖨 Print</button><button id="sh">📤 Share</button><button id="ed">🎨 Edit</button></div>
+</div>
 <script>
 const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
 const TYPES={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',txt:'text/plain;charset=utf-8'};
+let files=[], shown=[], cat='All', at=0, edit=null;
 
 async function part(i){
   const r=await fetch('vault-'+i+'.dat',{cache:'no-store'});
   if(!r.ok) throw new Error('missing');
   return new Uint8Array(await r.arrayBuffer());
 }
-
 $('login').onsubmit=async e=>{
-  e.preventDefault(); $('open').disabled=true; say('Unlocking...');
+  e.preventDefault(); $('open').disabled=true; $('login').classList.remove('bad'); say('Unlocking...');
   try{
     const first=await part(0), parts=[first.slice(1)];
     for(let i=1;i<first[0];i++) parts.push(await part(i));
@@ -64,55 +87,127 @@ $('login').onsubmit=async e=>{
     const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:all.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(16,28)},key,all.slice(28));
     const n=new DataView(plain).getUint32(0);
-    const index=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n)));
-    let at=4+n;
-    for(const f of index){
-      const ext=f.name.split('.').pop().toLowerCase();
-      add(new File([plain.slice(at,at+f.size)],f.name,{type:TYPES[ext]||'application/octet-stream'}));
-      at+=f.size;
-    }
-    $('pw').value=''; $('login').hidden=true; $('app').hidden=false; say(index.length+(index.length===1?' file':' files'));
+    let pos=4+n;
+    files=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))).map((f,i)=>{
+      const type=TYPES[f.name.split('.').pop().toLowerCase()]||'application/octet-stream';
+      const file=new File([plain.slice(pos,pos+=f.size)],f.name,{type});
+      return {file,i,cat:f.cat||'',url:URL.createObjectURL(file)};
+    });
+    $('pw').value=''; $('gate').hidden=true; $('app').hidden=false; say('');
+    drawCats(); draw();
   }catch(err){
     say(err.message==='missing'?'Vault files not found. Please check the upload.':'Wrong password or damaged file.');
+    $('login').classList.add('bad');
   }
   $('open').disabled=false;
 };
-
-function add(file){
-  const url=URL.createObjectURL(file), img=file.type.startsWith('image/');
-  const el=(tag,cls,parent,text)=>{const x=document.createElement(tag);x.className=cls;if(text)x.textContent=text;parent.appendChild(x);return x};
-  const card=document.createElement('div'); card.className='card';
-  const top=el('div','top',card), thumb=el(img?'img':'div','thumb',top,img?'':file.type==='application/pdf'?'📕':'📄');
-  if(img){thumb.src=url;thumb.alt=''}
-  const info=el('div','',top);
-  el('div','name',info,file.name);
-  el('div','size',info,file.size<1048576?(file.size/1024).toFixed(0)+' KB':(file.size/1048576).toFixed(1)+' MB');
-  const acts=el('div','acts',card);
-  const btn=(label,fn)=>{el('button','',acts,label).onclick=fn};
-  const viewable=file.type!=='application/octet-stream';
-  btn('⬇️ Download',()=>{const a=document.createElement('a');a.href=url;a.download=file.name;a.click()});
-  if(viewable) btn('🖨 Print',()=>print_(url,file.type));
-  btn('📤 Share',async()=>{
-    if(!navigator.canShare||!navigator.canShare({files:[file]})) return alert('Sharing is not supported on this device. Download the file first.');
-    try{await navigator.share({files:[file]})}catch(e){}
-  });
-  $('list').appendChild(card);
+const el=(tag,cls,parent,text)=>{const x=document.createElement(tag);x.className=cls;if(text!==undefined)x.textContent=text;parent.appendChild(x);return x};
+const size=n=>n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
+const isImg=f=>f.type.startsWith('image/');
+function drawCats(){
+  $('cats').textContent='';
+  const list=[...new Set(files.map(f=>f.cat).filter(Boolean))];
+  if(!list.length) return;
+  for(const c of ['All',...list]){
+    const b=el('button',c===cat?'on':'',$('cats'),c);
+    b.onclick=()=>{cat=c;drawCats();draw()};
+  }
 }
+function draw(){
+  const q=$('find').value.toLowerCase(), s=$('sort').value;
+  shown=files.filter(f=>(cat==='All'||f.cat===cat)&&f.file.name.toLowerCase().includes(q));
+  shown.sort((a,b)=>s==='az'?a.file.name.localeCompare(b.file.name):s==='big'?b.file.size-a.file.size:a.i-b.i);
+  $('grid').textContent='';
+  shown.forEach((f,i)=>{
+    const c=el('div','card',$('grid')), pic=el('div','pic',c);
+    c.style.animationDelay=i*60+'ms'; c.onclick=()=>show(i);
+    if(isImg(f.file)){const m=el('img','',pic);m.src=f.url;m.alt=''} else pic.textContent=f.file.type==='application/pdf'?'📕':'📄';
+    el('div','name',c,f.file.name); el('div','size',c,size(f.file.size));
+  });
+}
+$('find').oninput=draw; $('sort').onchange=draw;
 
-function print_(url,type){
-  if(type==='application/pdf' && /Android|iPhone|iPad/.test(navigator.userAgent)) return window.open(url,'_blank');
+function show(i){
+  at=(i+shown.length)%shown.length; edit=null;
+  const f=shown[at], t=f.file.type, stage=$('stage');
+  $('title').textContent=f.file.name; stage.textContent=''; $('tools').hidden=true; $('view').hidden=false;
+  if(isImg(f.file)) el('img','',stage).src=f.url;
+  else if(t==='application/pdf' && !/Android|iPhone|iPad/.test(navigator.userAgent)) el('iframe','',stage).src=f.url;
+  else if(t==='application/pdf'){el('button','go',stage,'📕 Open PDF').onclick=()=>window.open(f.url,'_blank')}
+  else el('div','',stage,'No preview. Please download.');
+  $('pr').hidden=t==='application/octet-stream'; $('ed').hidden=!isImg(f.file);
+}
+$('prev').onclick=()=>show(at-1); $('next').onclick=()=>show(at+1);
+$('close').onclick=()=>{$('view').hidden=true;$('stage').textContent='';edit=null};
+
+const SLIDERS={Brightness:[50,150,100],Contrast:[50,150,100],Color:[0,200,100],Warmth:[-50,50,0]};
+const PRESETS={Original:{},'B&W':{Color:0},Vivid:{Contrast:115,Color:140},Warm:{Warmth:25},Cool:{Warmth:-25},Document:{Color:0,Contrast:140,Brightness:110}};
+function render(canvas,max){
+  const {img,v,turn,flip}=edit, k=Math.min(1,max/Math.max(img.width,img.height));
+  const w=Math.round(img.width*k), h=Math.round(img.height*k), side=turn%2;
+  canvas.width=side?h:w; canvas.height=side?w:h;
+  const x=canvas.getContext('2d');
+  x.translate(canvas.width/2,canvas.height/2); x.rotate(turn*Math.PI/2); x.scale(flip,1); x.drawImage(img,-w/2,-h/2,w,h);
+  if(Object.keys(SLIDERS).every(n=>v[n]===SLIDERS[n][2])) return;
+  const d=x.getImageData(0,0,canvas.width,canvas.height), p=d.data;
+  const b=v.Brightness/100, c=v.Contrast/100, s=v.Color/100;
+  for(let i=0;i<p.length;i+=4){
+    const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];
+    for(let j=0;j<3;j++) p[i+j]=((g+(p[i+j]-g)*s)*b-128)*c+128+(j===0?v.Warmth:j===2?-v.Warmth:0);
+  }
+  x.putImageData(d,0,0);
+}
+let frame;
+const redraw=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>edit&&render(edit.canvas,1200))};
+const reset=()=>Object.fromEntries(Object.entries(SLIDERS).map(([n,a])=>[n,a[2]]));
+$('ed').onclick=async()=>{
+  const img=new Image(); img.src=shown[at].url; await img.decode();
+  $('stage').textContent='';
+  edit={img,v:reset(),turn:0,flip:1,canvas:el('canvas','',$('stage'))};
+  panel(); redraw();
+};
+function panel(){
+  const t=$('tools'); t.textContent=''; t.hidden=false;
+  const pre=el('div','row',t);
+  for(const [n,p] of Object.entries(PRESETS)) el('button','',pre,n).onclick=()=>{edit.v={...reset(),...p};if(n==='Original'){edit.turn=0;edit.flip=1}panel();redraw()};
+  for(const [n,[min,max]] of Object.entries(SLIDERS)){
+    const l=el('label','',t); el('span','',l,n);
+    const r=el('input','',l); r.type='range'; r.min=min; r.max=max; r.value=edit.v[n];
+    r.oninput=()=>{edit.v[n]=+r.value;redraw()};
+  }
+  const row=el('div','row',t);
+  el('button','',row,'⟳ Rotate').onclick=()=>{edit.turn=(edit.turn+1)%4;redraw()};
+  el('button','',row,'⇋ Flip').onclick=()=>{edit.flip*=-1;edit.turn=(4-edit.turn)%4;redraw()};
+}
+async function current(){
+  const f=shown[at].file;
+  const same=!edit||(edit.turn===0&&edit.flip===1&&Object.keys(SLIDERS).every(n=>edit.v[n]===SLIDERS[n][2]));
+  if(same) return f;
+  const c=document.createElement('canvas'); render(c,Infinity);
+  const type=f.type==='image/png'?'image/png':'image/jpeg';
+  const blob=await new Promise(r=>c.toBlob(r,type,.98));
+  return new File([blob],f.name.replace(/\.[^.]*$/,'')+'-edited.'+(type==='image/png'?'png':'jpg'),{type});
+}
+$('dl').onclick=async()=>{const f=await current(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()};
+$('sh').onclick=async()=>{
+  const f=await current();
+  if(!navigator.canShare||!navigator.canShare({files:[f]})) return alert('Sharing is not supported on this device. Download the file first.');
+  try{await navigator.share({files:[f]})}catch(e){}
+};
+$('pr').onclick=async()=>{
+  const f=await current(), url=URL.createObjectURL(f);
+  if(f.type==='application/pdf' && /Android|iPhone|iPad/.test(navigator.userAgent)) return window.open(url,'_blank');
   const fr=document.createElement('iframe');
   fr.style.cssText='position:fixed;width:0;height:0;border:0';
   fr.onload=()=>{fr.contentWindow.focus();fr.contentWindow.print()};
   fr.src=url; document.body.appendChild(fr);
-}
-
-$('find').oninput=()=>{
-  const q=$('find').value.toLowerCase();
-  for(const c of $('list').children) c.hidden=!c.querySelector('.name').textContent.toLowerCase().includes(q);
 };
+addEventListener('keydown',e=>{
+  if($('view').hidden||e.target.type==='range') return;
+  if(e.key==='Escape') $('close').click(); if(e.key==='ArrowLeft') show(at-1); if(e.key==='ArrowRight') show(at+1);
+});
 $('lock').onclick=()=>location.reload();
 let timer;
 const idle=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!$('app').hidden)location.reload()},5*60*1000)};
-['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,idle)); idle();
+['click','keydown','touchstart','scroll','input'].forEach(ev=>addEventListener(ev,idle,true)); idle();
 </script></body></html>
